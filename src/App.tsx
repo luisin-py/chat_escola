@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import MessageBubble from './components/MessageBubble';
 import ChatInput from './components/ChatInput';
 import LoginForm from './components/LoginForm';
-import UserInfo from './components/UserInfo';
 import SiteClubIcon from './components/SiteClubIcon';
 import { WebhookService } from './services/webhookService';
 import { Message } from './types/chat';
@@ -12,7 +11,7 @@ import './App.css';
 const App: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [webhookUrl, setWebhookUrl] = useState('https://webhook.luisautomacoes.store/webhook/chatescola');
+  const [webhookUrl] = useState('https://webhook.luisautomacoes.store/webhook/chatescola');
   const [webhookService, setWebhookService] = useState<WebhookService | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
