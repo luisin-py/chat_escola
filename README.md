@@ -2,6 +2,8 @@
 
 Um chat moderno em TypeScript que envia mensagens via webhook e exibe as respostas como uma conversa em tempo real.
 
+> **Atualização**: Projeto migrado para branch main - deploy otimizado para Netlify
+
 ## 🚀 Funcionalidades
 
 - **Sistema de login**: Autenticação simples com email
