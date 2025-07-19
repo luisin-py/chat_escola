@@ -1,0 +1,6 @@
+# Chave da API da OpenAI
+OPENAI_API_KEY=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
+
+# Configurações opcionais
+# OUTPUT_DIR=output
+# MAX_TOKENS=1000 
