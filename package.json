@@ -1,7 +1,7 @@
 {
   "name": "chat-escola",
   "version": "1.0.0",
-  "description": "Chat em TypeScript com webhook",
+  "description": "Chat em TypeScript para Escola",
   "main": "index.js",
   "scripts": {
     "dev": "vite",

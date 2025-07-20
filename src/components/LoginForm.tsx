@@ -63,7 +63,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, isLoading }) => {
         </form>
 
         <div className="login-info">
-          <p>Seu email será usado para identificar suas mensagens no webhook</p>
+          <p>Seu email será usado para identificar suas mensagens no chat</p>
         </div>
       </div>
     </div>

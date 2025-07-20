@@ -17,7 +17,7 @@
 }
 
 .chat-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #f733a1;
   color: white;
   padding: 20px;
   text-align: center;
@@ -35,102 +35,13 @@
   font-size: 14px;
 }
 
-.webhook-config {
-  background: #f8f9fa;
-  padding: 15px 20px;
-  border-bottom: 1px solid #e9ecef;
-}
 
-.webhook-config h3 {
-  margin: 0 0 10px 0;
-  font-size: 16px;
-  color: #495057;
-}
-
-.webhook-display {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.webhook-url {
-  font-family: monospace;
-  background: #e9ecef;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 12px;
-  color: #495057;
-  flex: 1;
-  margin-right: 10px;
-  word-break: break-all;
-}
-
-.edit-button {
-  background: #007bff;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 12px;
-  transition: background 0.2s;
-}
-
-.edit-button:hover {
-  background: #0056b3;
-}
-
-.webhook-edit {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.webhook-input {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #ced4da;
-  border-radius: 6px;
-  font-size: 14px;
-}
-
-.webhook-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.save-button, .cancel-button {
-  padding: 8px 16px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 12px;
-  transition: background 0.2s;
-}
-
-.save-button {
-  background: #28a745;
-  color: white;
-}
-
-.save-button:hover {
-  background: #218838;
-}
-
-.cancel-button {
-  background: #6c757d;
-  color: white;
-}
-
-.cancel-button:hover {
-  background: #545b62;
-}
 
 .messages-container {
   flex: 1;
   overflow-y: auto;
   padding: 20px;
-  background: #f733a1;
+  background: #f8f9fa;
 }
 
 .empty-state {
@@ -162,7 +73,7 @@
 }
 
 .message-bubble.user .message-content {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #f733a1;
   color: white;
   border-bottom-right-radius: 4px;
 }
@@ -199,7 +110,7 @@
 .chat-input {
   display: flex;
   padding: 20px;
-  background: #f733a1;
+  background: white;
   border-top: 1px solid #e9ecef;
   gap: 10px;
 }
@@ -215,7 +126,7 @@
 }
 
 .message-input:focus {
-  border-color: #667eea;
+  border-color: #f733a1;
 }
 
 .message-input:disabled {
@@ -228,7 +139,7 @@
   height: 48px;
   border: none;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #f733a1;
   color: white;
   cursor: pointer;
   font-size: 18px;
@@ -255,7 +166,6 @@
   justify-content: center;
   min-height: 100vh;
   padding: 20px;
-  background: #f733a1;
 }
 
 .login-card {
@@ -272,10 +182,7 @@
   margin: 0 0 10px 0;
   font-size: 28px;
   font-weight: 600;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #f733a1;
 }
 
 .login-header p {
@@ -313,7 +220,7 @@
 }
 
 .email-input:focus {
-  border-color: #667eea;
+  border-color: #f733a1;
 }
 
 .email-input:disabled {
@@ -323,7 +230,7 @@
 
 .login-button {
   padding: 12px 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #f733a1;
   color: white;
   border: none;
   border-radius: 10px;
@@ -366,24 +273,7 @@
   line-height: 1.4;
 }
 
-/* Webhook Info Styles */
-.webhook-info {
-  background: #e8f5e8;
-  padding: 12px 20px;
-  border-bottom: 1px solid #d4edda;
-  text-align: center;
-}
 
-.webhook-info p {
-  margin: 0;
-  color: #155724;
-  font-size: 14px;
-}
-
-.webhook-info strong {
-  color: #0f5132;
-  font-weight: 600;
-}
 
 /* User Info Styles */
 .user-info {
