@@ -130,7 +130,7 @@
   flex: 1;
   overflow-y: auto;
   padding: 20px;
-  background: #f8f9fa;
+  background: #f733a1;
 }
 
 .empty-state {
@@ -199,7 +199,7 @@
 .chat-input {
   display: flex;
   padding: 20px;
-  background: white;
+  background: #f733a1;
   border-top: 1px solid #e9ecef;
   gap: 10px;
 }
@@ -255,6 +255,7 @@
   justify-content: center;
   min-height: 100vh;
   padding: 20px;
+  background: #f733a1;
 }
 
 .login-card {
