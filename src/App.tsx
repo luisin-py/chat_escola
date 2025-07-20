@@ -3,6 +3,7 @@ import MessageBubble from './components/MessageBubble';
 import ChatInput from './components/ChatInput';
 import LoginForm from './components/LoginForm';
 import SiteClubIcon from './components/SiteClubIcon';
+import { WebhookService } from './services/webhookService';
 import { Message } from './types/chat';
 import { User } from './types/auth';
 import './App.css';
@@ -10,9 +11,17 @@ import './App.css';
 const App: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [webhookUrl] = useState('https://webhook.luisautomacoes.store/webhook/chatescola');
+  const [webhookService, setWebhookService] = useState<WebhookService | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (webhookUrl && user) {
+      setWebhookService(new WebhookService(webhookUrl, user.email));
+    }
+  }, [webhookUrl, user]);
 
   useEffect(() => {
     scrollToBottom();
@@ -40,9 +49,15 @@ const App: React.FC = () => {
   const handleLogout = () => {
     setUser(null);
     setMessages([]);
+    setWebhookService(null);
   };
 
   const handleSendMessage = async (text: string) => {
+    if (!webhookService) {
+      alert('Configure uma URL de webhook primeiro!');
+      return;
+    }
+
     const userMessage: Message = {
       id: Date.now().toString(),
       text,
@@ -54,10 +69,10 @@ const App: React.FC = () => {
     setIsLoading(true);
 
     try {
-      // Simula resposta do bot
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      const botText = 'Esta é uma resposta simulada do chat. Em uma implementação real, aqui seria integrado com um serviço de IA.';
+      // Envia mensagem via webhook e aguarda resposta do n8n
+      const response = await webhookService.sendMessage(text);
+      // O n8n pode retornar { mensagem: '...', ... } ou { message: '...', ... }
+      const botText = response.mensagem || response.message || 'Resposta recebida.';
       const botMessage: Message = {
         id: (Date.now() + 1).toString(),
         text: botText,

@@ -5,7 +5,13 @@ export interface Message {
   timestamp: Date;
 }
 
+export interface WebhookConfig {
+  url: string;
+  headers?: Record<string, string>;
+}
+
 export interface ChatState {
   messages: Message[];
   isLoading: boolean;
+  webhookUrl: string;
 } 
