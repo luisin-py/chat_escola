@@ -1,0 +1,2 @@
+[secrets]
+omit_keys = ["VITE_SUPABASE_API_KEY", "VITE_SUPABASE_URL", "VITE_WEBHOOK_URL"] 
