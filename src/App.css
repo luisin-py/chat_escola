@@ -17,7 +17,7 @@
 }
 
 .chat-header {
-  background: #f733a1;
+  background: #111;
   color: white;
   padding: 20px;
   text-align: center;
@@ -110,19 +110,34 @@
 .chat-input {
   display: flex;
   padding: 20px;
-  background: white;
-  border-top: 1px solid #e9ecef;
+  background: #111;
+  border-top: 1px solid #232323;
   gap: 10px;
+  justify-content: center;
+}
+
+.input-wrapper {
+  background: #111;
+  border-radius: 25px;
+  padding: 4px;
+  flex: 1;
+  display: flex;
+  align-items: center;
 }
 
 .message-input {
-  flex: 1;
-  padding: 12px 16px;
-  border: 1px solid #ced4da;
+  background: #fff !important;
+  color: #111 !important;
+  border: none;
   border-radius: 25px;
+  width: 100%;
+  padding: 12px 16px;
   font-size: 14px;
   outline: none;
-  transition: border-color 0.2s;
+}
+
+.message-input::placeholder {
+  color: #888;
 }
 
 .message-input:focus {
@@ -313,18 +328,19 @@
 }
 
 .logout-button {
-  background: rgba(255, 255, 255, 0.2);
-  color: white;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  padding: 6px 12px;
+  background: #f733a1;
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.2s, color 0.2s;
 }
 
 .logout-button:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: #fff;
+  color: #f733a1;
 }
 
 .typing-indicator {
@@ -439,9 +455,15 @@
   color: #fff;
 }
 
-.email-input, .message-input {
+.email-input {
   background: #232323;
   color: #fff;
+  border: 1.5px solid #f733a1;
+}
+
+.message-input {
+  background: #fff !important;
+  color: #111 !important;
   border: 1.5px solid #f733a1;
 }
 

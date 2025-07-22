@@ -40,12 +40,26 @@ const App: React.FC = () => {
           .eq('email', user.email)
           .order('created_at', { ascending: true });
         if (!error && data) {
-          const formatted = data.map((msg: any) => ({
-            id: msg.id.toString(),
-            text: msg.user_message || msg.bot_message || '',
-            sender: msg.user_message ? 'user' as const : 'bot' as const,
-            timestamp: new Date(msg.created_at)
-          }));
+          // Intercala mensagens user/bot conforme a ordem de criação
+          const formatted: Message[] = [];
+          data.forEach((msg: any) => {
+            if (msg.user_message) {
+              formatted.push({
+                id: msg.id.toString() + '-user',
+                text: msg.user_message,
+                sender: 'user',
+                timestamp: new Date(msg.created_at)
+              });
+            }
+            if (msg.bot_message) {
+              formatted.push({
+                id: msg.id.toString() + '-bot',
+                text: msg.bot_message,
+                sender: 'bot',
+                timestamp: new Date(msg.created_at)
+              });
+            }
+          });
           setMessages(formatted);
         }
       }
