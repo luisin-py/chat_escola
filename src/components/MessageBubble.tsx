@@ -19,8 +19,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
           })}
         </span>
       </div>
-      <div className="message-avatar">
-        {isUser ? '👤' : '🤖'}
+      <div className="message-avatar" style={{ background: isUser ? '#111' : '#f733a1', width: 32, height: 32, borderRadius: '50%' }}>
+        {/* Avatar sem emoji, apenas círculo */}
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import ChatInput from './components/ChatInput';
 import LoginForm from './components/LoginForm';
 import SiteClubIcon from './components/SiteClubIcon';
 import { WebhookService } from './services/webhookService';
+import { supabase } from './services/supabaseClient';
 import { Message } from './types/chat';
 import { User } from './types/auth';
 import './App.css';
@@ -11,7 +12,7 @@ import './App.css';
 const App: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [webhookUrl] = useState('https://webhook.luisautomacoes.store/webhook/chatescola');
+  const [webhookUrl] = useState(import.meta.env.VITE_WEBHOOK_URL || '');
   const [webhookService, setWebhookService] = useState<WebhookService | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
@@ -29,6 +30,28 @@ const App: React.FC = () => {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  useEffect(() => {
+    const fetchMessages = async () => {
+      if (user?.email) {
+        const { data, error } = await supabase
+          .from('chat_messages')
+          .select('*')
+          .eq('email', user.email)
+          .order('created_at', { ascending: true });
+        if (!error && data) {
+          const formatted = data.map((msg: any) => ({
+            id: msg.id.toString(),
+            text: msg.user_message || msg.bot_message || '',
+            sender: msg.user_message ? 'user' as const : 'bot' as const,
+            timestamp: new Date(msg.created_at)
+          }));
+          setMessages(formatted);
+        }
+      }
+    };
+    fetchMessages();
+  }, [user]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -126,6 +149,14 @@ const App: React.FC = () => {
             messages.map((message) => (
               <MessageBubble key={message.id} message={message} />
             ))
+          )}
+          {isLoading && (
+            <div className="typing-indicator">
+              <span className="dot"></span>
+              <span className="dot"></span>
+              <span className="dot"></span>
+              <span style={{ marginLeft: 8, color: '#f733a1', fontWeight: 500 }}>Digitando...</span>
+            </div>
           )}
           <div ref={messagesEndRef} />
         </div>

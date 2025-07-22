@@ -327,6 +327,138 @@
   background: rgba(255, 255, 255, 0.3);
 }
 
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  margin: 12px 0 0 8px;
+  min-height: 32px;
+}
+
+.typing-indicator .dot {
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: #f733a1;
+  opacity: 0.7;
+  animation: typing-bounce 1s infinite alternate;
+}
+
+.typing-indicator .dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.typing-indicator .dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing-bounce {
+  0% { transform: translateY(0); opacity: 0.7; }
+  100% { transform: translateY(-8px); opacity: 1; }
+}
+
+/* Modernização extra: remover bordas, deixar mais flat e clean */
+.app {
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  border-radius: 18px;
+  background: #111;
+}
+
+.message-bubble.user .message-content {
+  background: #f733a1;
+  color: #fff;
+  border-bottom-right-radius: 8px;
+  box-shadow: 0 2px 8px rgba(247,51,161,0.08);
+}
+
+.message-bubble.bot .message-content {
+  background: #232323;
+  color: #fff;
+  border: none;
+  border-bottom-left-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.messages-container {
+  background: #181818;
+}
+
+.send-button {
+  background: #f733a1;
+  color: #fff;
+  border-radius: 50%;
+  border: none;
+  box-shadow: 0 2px 8px rgba(247,51,161,0.08);
+}
+
+.send-button:disabled {
+  background: #f733a1;
+  opacity: 0.4;
+}
+
+.message-avatar {
+  background: #232323;
+  border: 2px solid #f733a1;
+}
+
+.user-avatar {
+  background: #232323 !important;
+  border: 2px solid #f733a1;
+}
+
+.user-info {
+  background: #181818;
+  color: #fff;
+}
+
+.user-email {
+  color: #fff;
+}
+
+.logout-button {
+  background: #232323;
+  color: #fff;
+  border: 1px solid #f733a1;
+}
+
+.logout-button:hover {
+  background: #f733a1;
+  color: #fff;
+}
+
+.login-card {
+  background: #181818;
+  color: #fff;
+}
+
+.login-header h1 {
+  color: #f733a1;
+}
+
+.login-info {
+  background: #232323;
+  color: #fff;
+}
+
+.email-input, .message-input {
+  background: #232323;
+  color: #fff;
+  border: 1.5px solid #f733a1;
+}
+
+.email-input:focus, .message-input:focus {
+  border-color: #fff;
+}
+
+.form-group label {
+  color: #fff;
+}
+
+.error-message {
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f733a1;
+}
+
 /* Responsividade */
 @media (max-width: 768px) {
   .app {
