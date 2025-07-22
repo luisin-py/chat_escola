@@ -27,3 +27,25 @@ Thumbs.db
 
 # Logs
 *.log 
+
+# Ignorar arquivos grandes e binários
+videos/
+Dados/videos/
+Dados/output/
+*.mp4
+*.mp3
+*.wav
+*.mov
+*.avi
+*.mkv
+*.flac
+*.ogg
+*.zip
+*.tar
+*.rar
+*.7z
+*.iso
+*.exe
+*.bin
+*.json
+# Manter apenas arquivos de código e configuração 
