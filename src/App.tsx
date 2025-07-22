@@ -12,7 +12,7 @@ import './App.css';
 const App: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [webhookUrl] = useState(import.meta.env.VITE_WEBHOOK_URL || '');
+  const [webhookUrl] = useState('https://webhook.luisautomacoes.store/webhook/chatescola');
   const [webhookService, setWebhookService] = useState<WebhookService | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
@@ -22,10 +22,10 @@ const App: React.FC = () => {
   const hasSentFirstMessage = messages.length > 0;
 
   useEffect(() => {
-    if (webhookUrl && user) {
-      setWebhookService(new WebhookService(webhookUrl, user.email));
+    if (webhookUrl) {
+      setWebhookService(new WebhookService(webhookUrl, user?.email || ''));
     }
-  }, [webhookUrl, user]);
+  }, [webhookUrl, user?.email]);
 
   useEffect(() => {
     scrollToBottom();
