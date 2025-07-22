@@ -17,6 +17,9 @@ const App: React.FC = () => {
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // Novo: determina se já foi enviada a primeira mensagem
+  const hasSentFirstMessage = messages.length > 0;
+
   useEffect(() => {
     if (webhookUrl && user) {
       setWebhookService(new WebhookService(webhookUrl, user.email));
@@ -108,7 +111,7 @@ const App: React.FC = () => {
       <div className="chat-container">
         <div className="chat-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingRight: 32, paddingLeft: 32 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 32 }}>
-            <SiteClubIcon size={140} />
+            <SiteClubIcon size={140} iconType={hasSentFirstMessage ? 'alt' : 'default'} />
             <h1 style={{ margin: 0 }}>Chat Escola</h1>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 0 }}>
