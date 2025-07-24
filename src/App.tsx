@@ -105,6 +105,11 @@ const App: React.FC = () => {
     try {
       const response = await webhookService.sendMessage(text);
       const botText = response.mensagem || response.message || 'Resposta recebida.';
+      
+      // Debug para verificar a mensagem completa
+      console.log('Resposta completa do bot:', botText);
+      console.log('Tamanho da mensagem:', botText.length);
+      
       const botMessage: Message = {
         id: (Date.now() + 1).toString(),
         text: botText,
