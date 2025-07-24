@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import MessageBubble from './components/MessageBubble';
 import ChatInput from './components/ChatInput';
 import LoginForm from './components/LoginForm';
-import SiteClubIcon from './components/SiteClubIcon';
 import { WebhookService } from './services/webhookService';
 import { supabase } from './services/supabaseClient';
 import { Message } from './types/chat';
@@ -17,9 +16,6 @@ const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  // Novo: determina se já foi enviada a primeira mensagem
-  const hasSentFirstMessage = messages.length > 0;
 
   useEffect(() => {
     if (webhookUrl) {
@@ -40,7 +36,6 @@ const App: React.FC = () => {
           .eq('email', user.email)
           .order('created_at', { ascending: true });
         if (!error && data) {
-          // Intercala mensagens user/bot conforme a ordem de criação
           const formatted: Message[] = [];
           data.forEach((msg: any) => {
             if (msg.user_message) {
@@ -74,7 +69,6 @@ const App: React.FC = () => {
   const handleLogin = async (email: string) => {
     setIsLoginLoading(true);
     
-    // Simula um delay de login
     await new Promise(resolve => setTimeout(resolve, 1000));
     
     const newUser: User = {
@@ -109,9 +103,7 @@ const App: React.FC = () => {
     setIsLoading(true);
 
     try {
-      // Envia mensagem via webhook e aguarda resposta do n8n
       const response = await webhookService.sendMessage(text);
-      // O n8n pode retornar { mensagem: '...', ... } ou { message: '...', ... }
       const botText = response.mensagem || response.message || 'Resposta recebida.';
       const botMessage: Message = {
         id: (Date.now() + 1).toString(),
@@ -134,7 +126,7 @@ const App: React.FC = () => {
     }
   };
 
-  // Se não estiver logado, mostra a tela de login
+  // Tela de login
   if (!user) {
     return (
       <div className="app">
@@ -143,22 +135,31 @@ const App: React.FC = () => {
     );
   }
 
+  // Tela do chat
   return (
     <div className="app">
       <div className="chat-container">
-        <div className="chat-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingRight: 32, paddingLeft: 32 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 32 }}>
-            <SiteClubIcon size={140} iconType={hasSentFirstMessage ? 'alt' : 'default'} />
-            <h1 style={{ margin: 0 }}>Chat Escola</h1>
+        <div className="chat-header">
+          <div className="header-left">
+            <div className="profile-picture">
+              <img src="/ICONE-REARQ.png" alt="RE.ARQ" className="profile-image" />
+            </div>
+            <img src="/REARQ-ESCRITO.png" alt="RE.ARQ" className="header-logo" />
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 0 }}>
-            <button onClick={handleLogout} className="logout-button" style={{ fontSize: 13, padding: '6px 14px', marginLeft: 0 }}>Sair</button>
-          </div>
+          <button onClick={handleLogout} className="logout-button">
+            SAIR
+          </button>
         </div>
 
         <div className="messages-container">
           {messages.length === 0 ? (
-            <div style={{ height: '100%' }}></div>
+            <div className="welcome-message">
+              <div className="message-bubble bot">
+                <div className="message-content">
+                  <p className="message-text">OI, POSSO TE AJUDAR?</p>
+                </div>
+              </div>
+            </div>
           ) : (
             messages.map((message) => (
               <MessageBubble key={message.id} message={message} />
@@ -169,7 +170,7 @@ const App: React.FC = () => {
               <span className="dot"></span>
               <span className="dot"></span>
               <span className="dot"></span>
-              <span style={{ marginLeft: 8, color: '#f733a1', fontWeight: 500 }}>Digitando...</span>
+              <span className="typing-text">Digitando...</span>
             </div>
           )}
           <div ref={messagesEndRef} />

@@ -18,7 +18,6 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, isLoading }) => {
       return;
     }
 
-    // Validação básica de email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       setError('Por favor, insira um email válido');
@@ -30,40 +29,53 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, isLoading }) => {
 
   return (
     <div className="login-container">
-      <div className="login-card">
-        <div className="login-header">
-          <h1>💬 Chat Escola</h1>
-          <p>Faça login para começar a conversar</p>
+      <div className="login-content">
+        <div className="login-form-section">
+          <div className="login-card">
+            <div className="login-header">
+              <h1>
+                <span className="title-pink">IA.</span>
+                <span className="title-white">NOVA ARQUITETURA</span>
+              </h1>
+              <p>Faça login para começar a conversar</p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="login-form">
+              <div className="form-group">
+                <label htmlFor="email">Email</label>
+                <input
+                  type="email"
+                  id="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email"
+                  disabled={isLoading}
+                  className="email-input"
+                  autoComplete="email"
+                />
+              </div>
+
+              {error && <div className="error-message">{error}</div>}
+
+              <button
+                type="submit"
+                disabled={!email.trim() || isLoading}
+                className="login-button"
+              >
+                {isLoading ? 'Entrando...' : 'ENTRAR'}
+              </button>
+            </form>
+
+            <div className="login-info">
+              <p>Seu email será usado para identificar suas mensagens no webhook</p>
+            </div>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="login-form">
-          <div className="form-group">
-            <label htmlFor="email">Email</label>
-            <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="seu@email.com"
-              disabled={isLoading}
-              className="email-input"
-              autoComplete="email"
-            />
+        <div className="character-section">
+          <div className="character-image">
+            <img src="/RE.ARQ-BALAO.png" alt="RE.ARQ" />
           </div>
-
-          {error && <div className="error-message">{error}</div>}
-
-          <button
-            type="submit"
-            disabled={!email.trim() || isLoading}
-            className="login-button"
-          >
-            {isLoading ? 'Entrando...' : 'Entrar'}
-          </button>
-        </form>
-
-        <div className="login-info">
-          <p>Seu email será usado para identificar suas mensagens no webhook</p>
         </div>
       </div>
     </div>
