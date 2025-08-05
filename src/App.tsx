@@ -154,7 +154,7 @@ const App: React.FC = () => {
       
       console.log('💬 Mensagem do bot criada:', botMessage);
       
-      // Adicionar a mensagem ao estado
+      // Adicionar a mensagem ao estado imediatamente
       setMessages(prev => [...prev, botMessage]);
       console.log('✅ Mensagem adicionada ao estado');
       
@@ -173,12 +173,8 @@ const App: React.FC = () => {
         console.error('❌ Erro ao salvar no Supabase:', saveError);
       }
       
-      // Aguardar mais mensagens por um tempo limitado
-      setTimeout(() => {
-        setIsWaitingForMultipleMessages(false);
-        setIsLoading(false);
-        console.log('⏰ Timeout para aguardar múltiplas mensagens');
-      }, 10000); // 10 segundos para aguardar mensagens adicionais
+      // Manter o loading ativo para aguardar mais mensagens
+      // O loading só para quando o timeout de 10 segundos expirar
       
     } catch (error) {
       console.error('❌ Erro na chamada do webhook:', error);
@@ -199,6 +195,56 @@ const App: React.FC = () => {
       setIsLoading(false);
     }
   };
+
+  // Função para receber mensagens adicionais do webhook
+  const receiveAdditionalMessage = (messageText: string) => {
+    console.log('📨 Mensagem adicional recebida:', messageText);
+    
+    const additionalMessage: Message = {
+      id: (Date.now() + Math.random()).toString(),
+      text: messageText,
+      sender: 'bot' as const,
+      timestamp: new Date()
+    };
+    
+    setMessages(prev => [...prev, additionalMessage]);
+    console.log('✅ Mensagem adicional adicionada ao estado');
+    
+    // Salvar mensagem adicional no Supabase
+    if (user?.email) {
+      (async () => {
+        try {
+          await supabase
+            .from('chat_messages')
+            .insert({
+              email: user.email,
+              user_message: '', // Mensagem adicional, não tem user_message
+              bot_message: messageText,
+              created_at: new Date().toISOString()
+            });
+          console.log('💾 Mensagem adicional salva no Supabase');
+        } catch (error: any) {
+          console.error('❌ Erro ao salvar mensagem adicional:', error);
+        }
+      })();
+    }
+  };
+
+  // Expor a função globalmente para o webhook
+  useEffect(() => {
+    (window as any).receiveAdditionalMessage = receiveAdditionalMessage;
+    
+    // Timeout para parar o loading após 10 segundos
+    if (isWaitingForMultipleMessages) {
+      const timeoutId = setTimeout(() => {
+        setIsWaitingForMultipleMessages(false);
+        setIsLoading(false);
+        console.log('⏰ Timeout para aguardar múltiplas mensagens');
+      }, 10000);
+      
+      return () => clearTimeout(timeoutId);
+    }
+  }, [isWaitingForMultipleMessages, user?.email]);
 
   // Tela de login
   if (!user) {
