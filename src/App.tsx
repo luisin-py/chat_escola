@@ -115,16 +115,16 @@ const App: React.FC = () => {
       
       console.log('Mensagens separadas:', messages);
       
-      // Adicionar cada mensagem separadamente
-      messages.forEach((messageText: string, index: number) => {
-        const botMessage: Message = {
-          id: `${Date.now() + index}`,
-          text: messageText.trim(),
-          sender: 'bot',
-          timestamp: new Date()
-        };
-        setMessages(prev => [...prev, botMessage]);
-      });
+      // Criar todas as mensagens de uma vez
+      const botMessages: Message[] = messages.map((messageText: string, index: number) => ({
+        id: `${Date.now() + index}`,
+        text: messageText.trim(),
+        sender: 'bot' as const,
+        timestamp: new Date()
+      }));
+      
+      // Adicionar todas as mensagens de uma vez
+      setMessages(prev => [...prev, ...botMessages]);
       
     } catch (error) {
       console.error('Erro:', error);
