@@ -110,8 +110,9 @@ export class WebhookService {
       // Se for uma string, verificar se tem múltiplas linhas
       const lines = response.split('\n').filter(line => line.trim() !== '');
       if (lines.length > 1) {
-        // Múltiplas linhas = múltiplas mensagens
-        messages.push(...lines);
+        // Agrupar linhas em blocos lógicos baseados em padrões markdown
+        const groupedMessages = this.groupLinesIntoMessages(lines);
+        messages.push(...groupedMessages);
       } else {
         // Uma linha = uma mensagem
         messages.push(response);
@@ -155,7 +156,8 @@ export class WebhookService {
           if (typeof text === 'string') {
             const lines = text.split('\n').filter(line => line.trim() !== '');
             if (lines.length > 1) {
-              messages.push(...lines);
+              const groupedMessages = this.groupLinesIntoMessages(lines);
+              messages.push(...groupedMessages);
             } else {
               messages.push(text);
             }
@@ -173,6 +175,77 @@ export class WebhookService {
     
     console.log('📝 WebhookService: Mensagens extraídas:', uniqueMessages);
     return uniqueMessages;
+  }
+
+  // Método auxiliar para agrupar linhas em mensagens lógicas
+  private groupLinesIntoMessages(lines: string[]): string[] {
+    const messages: string[] = [];
+    let currentMessage = '';
+    let inList = false;
+    
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmedLine = line.trim();
+      
+      // Verificar se é um item de lista (começa com número + ponto ou -)
+      const isListItem = /^(\d+\.|\-|\*)\s/.test(trimmedLine);
+      
+      // Verificar se é um cabeçalho (começa com #)
+      const isHeader = /^#{1,6}\s/.test(trimmedLine);
+      
+      // Verificar se é uma linha vazia (separador)
+      const isEmpty = trimmedLine === '';
+      
+      if (isHeader) {
+        // Se já temos uma mensagem acumulada, salvá-la
+        if (currentMessage.trim()) {
+          messages.push(currentMessage.trim());
+          currentMessage = '';
+        }
+        // Adicionar o cabeçalho como nova mensagem
+        messages.push(trimmedLine);
+        inList = false;
+      } else if (isListItem) {
+        // Se já temos uma mensagem acumulada e não estamos em uma lista, salvá-la
+        if (currentMessage.trim() && !inList) {
+          messages.push(currentMessage.trim());
+          currentMessage = '';
+        }
+        // Adicionar o item da lista
+        currentMessage += (currentMessage ? '\n' : '') + trimmedLine;
+        inList = true;
+      } else if (isEmpty) {
+        // Linha vazia - finalizar mensagem atual
+        if (currentMessage.trim()) {
+          messages.push(currentMessage.trim());
+          currentMessage = '';
+        }
+        inList = false;
+      } else {
+        // Linha normal de texto
+        if (inList) {
+          // Se estamos em uma lista, continuar acumulando
+          currentMessage += '\n' + trimmedLine;
+        } else {
+          // Se não estamos em uma lista, verificar se é um novo parágrafo
+          if (currentMessage.trim() && !currentMessage.endsWith('\n')) {
+            // Finalizar mensagem anterior e começar nova
+            messages.push(currentMessage.trim());
+            currentMessage = trimmedLine;
+          } else {
+            // Continuar acumulando na mesma mensagem
+            currentMessage += (currentMessage ? '\n' : '') + trimmedLine;
+          }
+        }
+      }
+    }
+    
+    // Adicionar a última mensagem se houver
+    if (currentMessage.trim()) {
+      messages.push(currentMessage.trim());
+    }
+    
+    return messages;
   }
 
   // Simula recebimento de mensagens do webhook
