@@ -286,14 +286,14 @@ const App: React.FC = () => {
   useEffect(() => {
     (window as any).receiveAdditionalMessage = receiveAdditionalMessage;
     
-    // Timeout para parar o loading após 30 segundos
+    // Timeout para parar o loading após 2 minutos
     if (isWaitingForMultipleMessages) {
       const timeoutId = setTimeout(() => {
         setIsWaitingForMultipleMessages(false);
         setIsLoading(false);
         setMessageProgress(null);
         console.log('⏰ Timeout para aguardar múltiplas mensagens');
-      }, 30000); // 30 segundos
+      }, 120000); // 120 segundos (2 minutos)
       
       return () => clearTimeout(timeoutId);
     }
