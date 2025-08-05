@@ -129,12 +129,6 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
 
   const htmlContent = convertMarkdown(processedText);
 
-  console.log('=== DEBUG MARKDOWN ===');
-  console.log('Texto original:', message.text);
-  console.log('Texto processado:', processedText);
-  console.log('HTML gerado:', htmlContent);
-  console.log('=====================');
-
   return (
     <div className={`message-bubble ${isUser ? 'user' : 'bot'}`}>
       <div className="message-content">
