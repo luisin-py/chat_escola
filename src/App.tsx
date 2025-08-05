@@ -31,10 +31,10 @@ const App: React.FC = () => {
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       if (isLoading) {
-        console.log('Timeout: Forçando reset do loading após 35 segundos');
+        console.log('Timeout: Forçando reset do loading após 65 segundos');
         setIsLoading(false);
       }
-    }, 35000); // 35 segundos
+    }, 65000); // 65 segundos
 
     return () => clearTimeout(timeoutId);
   }, [isLoading]);
@@ -173,13 +173,19 @@ const App: React.FC = () => {
       
     } catch (error) {
       console.error('❌ Erro na chamada do webhook:', error);
-      const errorMessage: Message = {
+      
+      let errorMessage = 'Erro de conexão. Tente novamente.';
+      if (error instanceof Error && error.message.includes('Timeout')) {
+        errorMessage = 'O servidor está demorando para responder. Tente novamente em alguns segundos.';
+      }
+      
+      const errorMsg: Message = {
         id: Date.now().toString(),
-        text: 'Erro de conexão. Tente novamente.',
+        text: errorMessage,
         sender: 'bot',
         timestamp: new Date()
       };
-      setMessages(prev => [...prev, errorMessage]);
+      setMessages(prev => [...prev, errorMsg]);
     } finally {
       console.log('🔄 Definindo loading como false');
       setIsLoading(false);

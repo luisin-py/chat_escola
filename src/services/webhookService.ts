@@ -29,9 +29,9 @@ export class WebhookService {
       // Criar um controller para timeout
       const controller = new AbortController();
       const timeoutId = setTimeout(() => {
-        console.log('⏰ WebhookService: Timeout atingido (30s)');
+        console.log('⏰ WebhookService: Timeout atingido (60s)');
         controller.abort();
-      }, 30000); // 30 segundos de timeout
+      }, 60000); // 60 segundos de timeout
 
       console.log('🌐 WebhookService: Fazendo fetch...');
       const response = await fetch(this.webhookUrl, {
