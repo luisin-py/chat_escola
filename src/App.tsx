@@ -27,6 +27,18 @@ const App: React.FC = () => {
     scrollToBottom();
   }, [messages]);
 
+  // Garantir que o loading seja resetado se algo der errado
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (isLoading) {
+        console.log('Timeout: Forçando reset do loading após 35 segundos');
+        setIsLoading(false);
+      }
+    }, 35000); // 35 segundos
+
+    return () => clearTimeout(timeoutId);
+  }, [isLoading]);
+
   useEffect(() => {
     const fetchMessages = async () => {
       if (user?.email) {
@@ -92,6 +104,8 @@ const App: React.FC = () => {
       return;
     }
 
+    console.log('=== INICIANDO ENVIO DE MENSAGEM ===');
+    
     const userMessage: Message = {
       id: Date.now().toString(),
       text,
@@ -101,9 +115,13 @@ const App: React.FC = () => {
 
     setMessages(prev => [...prev, userMessage]);
     setIsLoading(true);
+    console.log('Estado de loading definido como true');
 
     try {
+      console.log('Fazendo chamada para o webhook...');
       const response = await webhookService.sendMessage(text);
+      console.log('Resposta do webhook recebida:', response);
+      
       const botText = response.mensagem || response.message || 'Resposta recebida.';
       
       // Debug para verificar a mensagem completa
@@ -126,11 +144,14 @@ const App: React.FC = () => {
         timestamp: new Date()
       }));
       
+      console.log('Mensagens do bot criadas:', botMessages);
+      
       // Adicionar todas as mensagens de uma vez para evitar múltiplas re-renderizações
       setMessages(prev => [...prev, ...botMessages]);
+      console.log('Mensagens adicionadas ao estado');
       
     } catch (error) {
-      console.error('Erro:', error);
+      console.error('Erro na chamada do webhook:', error);
       const errorMessage: Message = {
         id: Date.now().toString(),
         text: 'Erro de conexão. Tente novamente.',
@@ -139,7 +160,9 @@ const App: React.FC = () => {
       };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
+      console.log('Definindo loading como false');
       setIsLoading(false);
+      console.log('=== FIM DO ENVIO DE MENSAGEM ===');
     }
   };
 

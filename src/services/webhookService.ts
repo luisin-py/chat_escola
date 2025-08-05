@@ -24,11 +24,18 @@ export class WebhookService {
       console.log('Enviando mensagem para webhook:', this.webhookUrl);
       console.log('Payload:', payload);
 
+      // Criar um controller para timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 segundos de timeout
+
       const response = await fetch(this.webhookUrl, {
         method: 'POST',
         headers: this.headers,
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: controller.signal
       });
+
+      clearTimeout(timeoutId);
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -39,6 +46,9 @@ export class WebhookService {
       return data;
     } catch (error) {
       console.error('Erro ao enviar mensagem via webhook:', error);
+      if (error instanceof Error && error.name === 'AbortError') {
+        throw new Error('Timeout: A requisição demorou muito para responder');
+      }
       throw error;
     }
   }
