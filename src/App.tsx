@@ -39,8 +39,47 @@ const App: React.FC = () => {
     return () => clearTimeout(timeoutId);
   }, [isLoading]);
 
-  // Removido o useEffect que carregava mensagens antigas do Supabase
-  // para evitar conflitos com as mensagens atuais
+  // Carregar mensagens antigas do Supabase
+  useEffect(() => {
+    const fetchMessages = async () => {
+      if (user?.email) {
+        console.log('📚 Carregando mensagens antigas do Supabase...');
+        const { data, error } = await supabase
+          .from('chat_messages')
+          .select('*')
+          .eq('email', user.email)
+          .order('created_at', { ascending: true });
+        
+        if (!error && data) {
+          console.log('📋 Mensagens encontradas:', data.length);
+          const formatted: Message[] = [];
+          data.forEach((msg: any) => {
+            if (msg.user_message) {
+              formatted.push({
+                id: msg.id.toString() + '-user',
+                text: msg.user_message,
+                sender: 'user',
+                timestamp: new Date(msg.created_at)
+              });
+            }
+            if (msg.bot_message) {
+              formatted.push({
+                id: msg.id.toString() + '-bot',
+                text: msg.bot_message,
+                sender: 'bot',
+                timestamp: new Date(msg.created_at)
+              });
+            }
+          });
+          setMessages(formatted);
+          console.log('✅ Mensagens antigas carregadas:', formatted.length);
+        } else if (error) {
+          console.error('❌ Erro ao carregar mensagens:', error);
+        }
+      }
+    };
+    fetchMessages();
+  }, [user]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -72,6 +111,8 @@ const App: React.FC = () => {
       return;
     }
 
+    console.log('🚀 INICIANDO ENVIO DE MENSAGEM');
+    
     const userMessage: Message = {
       id: Date.now().toString(),
       text,
@@ -81,16 +122,23 @@ const App: React.FC = () => {
 
     setMessages(prev => [...prev, userMessage]);
     setIsLoading(true);
+    console.log('✅ Loading definido como true');
 
     try {
+      console.log('📡 Fazendo chamada para o webhook...');
       const response = await webhookService.sendMessage(text);
+      console.log('📨 Resposta do webhook recebida:', response);
+      
       const botText = response.mensagem || response.message || 'Resposta recebida.';
+      console.log('📝 Texto do bot:', botText);
       
       // Separar mensagens por quebras de linha duplas ou pontos finais seguidos de quebra de linha
       const messageParts = botText
         .split(/\n\s*\n/) // Separar por quebras de linha duplas
         .filter((part: string) => part.trim().length > 0) // Remover partes vazias
         .map((part: string) => part.trim());
+      
+      console.log('📋 Partes da mensagem:', messageParts);
       
       // Criar uma mensagem para cada parte
       const botMessages: Message[] = messageParts.map((part: string, index: number) => ({
@@ -100,11 +148,31 @@ const App: React.FC = () => {
         timestamp: new Date()
       }));
       
+      console.log('💬 Mensagens do bot criadas:', botMessages);
+      
       // Adicionar todas as mensagens de uma vez para evitar múltiplas re-renderizações
       setMessages(prev => [...prev, ...botMessages]);
+      console.log('✅ Mensagens adicionadas ao estado');
+      
+      // Salvar mensagens no Supabase
+      try {
+        for (const botMessage of botMessages) {
+          await supabase
+            .from('chat_messages')
+            .insert({
+              email: user?.email,
+              user_message: text,
+              bot_message: botMessage.text,
+              created_at: new Date().toISOString()
+            });
+        }
+        console.log('💾 Mensagens salvas no Supabase');
+      } catch (saveError) {
+        console.error('❌ Erro ao salvar no Supabase:', saveError);
+      }
       
     } catch (error) {
-      console.error('Erro na chamada do webhook:', error);
+      console.error('❌ Erro na chamada do webhook:', error);
       const errorMessage: Message = {
         id: Date.now().toString(),
         text: 'Erro de conexão. Tente novamente.',
@@ -113,7 +181,9 @@ const App: React.FC = () => {
       };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
+      console.log('🔄 Definindo loading como false');
       setIsLoading(false);
+      console.log('🏁 FIM DO ENVIO DE MENSAGEM');
     }
   };
 

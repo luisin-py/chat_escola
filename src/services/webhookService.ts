@@ -14,6 +14,8 @@ export class WebhookService {
 
   async sendMessage(message: string): Promise<any> {
     try {
+      console.log('🔗 WebhookService: Iniciando envio');
+      
       const payload = {
         message: message,
         userEmail: this.userEmail,
@@ -21,13 +23,17 @@ export class WebhookService {
         type: 'chat_message'
       };
 
-      console.log('Enviando mensagem para webhook:', this.webhookUrl);
-      console.log('Payload:', payload);
+      console.log('📤 WebhookService: Enviando para:', this.webhookUrl);
+      console.log('📦 WebhookService: Payload:', payload);
 
       // Criar um controller para timeout
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 segundos de timeout
+      const timeoutId = setTimeout(() => {
+        console.log('⏰ WebhookService: Timeout atingido (30s)');
+        controller.abort();
+      }, 30000); // 30 segundos de timeout
 
+      console.log('🌐 WebhookService: Fazendo fetch...');
       const response = await fetch(this.webhookUrl, {
         method: 'POST',
         headers: this.headers,
@@ -36,16 +42,17 @@ export class WebhookService {
       });
 
       clearTimeout(timeoutId);
+      console.log('📥 WebhookService: Resposta recebida, status:', response.status);
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       const data = await response.json();
-      console.log('Resposta do webhook:', data);
+      console.log('📄 WebhookService: Dados recebidos:', data);
       return data;
     } catch (error) {
-      console.error('Erro ao enviar mensagem via webhook:', error);
+      console.error('💥 WebhookService: Erro:', error);
       if (error instanceof Error && error.name === 'AbortError') {
         throw new Error('Timeout: A requisição demorou muito para responder');
       }
