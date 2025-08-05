@@ -15,6 +15,7 @@ const App: React.FC = () => {
   const [webhookService, setWebhookService] = useState<WebhookService | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
+  const [isWaitingForMultipleMessages, setIsWaitingForMultipleMessages] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -122,6 +123,7 @@ const App: React.FC = () => {
 
     setMessages(prev => [...prev, userMessage]);
     setIsLoading(true);
+    setIsWaitingForMultipleMessages(true);
     console.log('✅ Loading definido como true');
 
     try {
@@ -129,7 +131,8 @@ const App: React.FC = () => {
       const response = await webhookService.sendMessage(text);
       console.log('📨 Resposta do webhook recebida:', response);
       
-      // Extrair o texto da resposta de diferentes formatos possíveis
+      // O n8n está enviando múltiplas mensagens separadas
+      // Cada resposta do webhook é uma mensagem individual
       let botText = '';
       if (typeof response === 'string') {
         botText = response;
@@ -141,44 +144,41 @@ const App: React.FC = () => {
       
       console.log('📝 Texto do bot:', botText);
       
-      // Separar mensagens por quebras de linha duplas ou pontos finais seguidos de quebra de linha
-      const messageParts = botText
-        .split(/\n\s*\n/) // Separar por quebras de linha duplas
-        .filter((part: string) => part.trim().length > 0) // Remover partes vazias
-        .map((part: string) => part.trim());
-      
-      console.log('📋 Partes da mensagem:', messageParts);
-      
-      // Criar uma mensagem para cada parte
-      const botMessages: Message[] = messageParts.map((part: string, index: number) => ({
-        id: (Date.now() + index + 1).toString(),
-        text: part,
+      // Criar uma única mensagem para esta resposta
+      const botMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        text: botText,
         sender: 'bot' as const,
         timestamp: new Date()
-      }));
+      };
       
-      console.log('💬 Mensagens do bot criadas:', botMessages);
+      console.log('💬 Mensagem do bot criada:', botMessage);
       
-      // Adicionar todas as mensagens de uma vez para evitar múltiplas re-renderizações
-      setMessages(prev => [...prev, ...botMessages]);
-      console.log('✅ Mensagens adicionadas ao estado');
+      // Adicionar a mensagem ao estado
+      setMessages(prev => [...prev, botMessage]);
+      console.log('✅ Mensagem adicionada ao estado');
       
-      // Salvar mensagens no Supabase
+      // Salvar mensagem no Supabase
       try {
-        for (const botMessage of botMessages) {
-          await supabase
-            .from('chat_messages')
-            .insert({
-              email: user?.email,
-              user_message: text,
-              bot_message: botMessage.text,
-              created_at: new Date().toISOString()
-            });
-        }
-        console.log('💾 Mensagens salvas no Supabase');
+        await supabase
+          .from('chat_messages')
+          .insert({
+            email: user?.email,
+            user_message: text,
+            bot_message: botText,
+            created_at: new Date().toISOString()
+          });
+        console.log('💾 Mensagem salva no Supabase');
       } catch (saveError) {
         console.error('❌ Erro ao salvar no Supabase:', saveError);
       }
+      
+      // Aguardar mais mensagens por um tempo limitado
+      setTimeout(() => {
+        setIsWaitingForMultipleMessages(false);
+        setIsLoading(false);
+        console.log('⏰ Timeout para aguardar múltiplas mensagens');
+      }, 10000); // 10 segundos para aguardar mensagens adicionais
       
     } catch (error) {
       console.error('❌ Erro na chamada do webhook:', error);
@@ -195,10 +195,8 @@ const App: React.FC = () => {
         timestamp: new Date()
       };
       setMessages(prev => [...prev, errorMsg]);
-    } finally {
-      console.log('🔄 Definindo loading como false');
+      setIsWaitingForMultipleMessages(false);
       setIsLoading(false);
-      console.log('🏁 FIM DO ENVIO DE MENSAGEM');
     }
   };
 
@@ -246,7 +244,9 @@ const App: React.FC = () => {
               <span className="dot"></span>
               <span className="dot"></span>
               <span className="dot"></span>
-              <span className="typing-text">Digitando...</span>
+              <span className="typing-text">
+                {isWaitingForMultipleMessages ? 'Recebendo mensagens...' : 'Digitando...'}
+              </span>
             </div>
           )}
           <div ref={messagesEndRef} />
