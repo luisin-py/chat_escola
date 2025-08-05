@@ -5,19 +5,65 @@ interface MessageBubbleProps {
   message: Message;
 }
 
-// Função muito simples para converter markdown básico
+// Função melhorada para converter markdown básico
 const convertMarkdown = (text: string): string => {
-  return text
+  let html = text
     // Quebras de linha
     .replace(/\n/g, '<br>')
     // Negrito
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
     // Itálico
-    .replace(/\*(.*?)\*/g, '<em>$1</em>')
-    // Listas numeradas simples
-    .replace(/^(\d+)\.\s+(.*?)$/gm, '<li>$2</li>')
-    // Listas com marcadores
-    .replace(/^[-*]\s+(.*?)$/gm, '<li>$1</li>');
+    .replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+  // Processar listas numeradas de forma mais robusta
+  const lines = html.split('<br>');
+  let processedLines: string[] = [];
+  let inList = false;
+  let listItems: string[] = [];
+  
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    
+    // Verificar se é item de lista numerada
+    const numberedMatch = line.match(/^(\d+)\.\s+(.*)$/);
+    if (numberedMatch) {
+      if (!inList) {
+        inList = true;
+        listItems = [];
+      }
+      listItems.push(`<li>${numberedMatch[2]}</li>`);
+      continue;
+    }
+    
+    // Verificar se é item de lista com marcador
+    const bulletMatch = line.match(/^[-*]\s+(.*)$/);
+    if (bulletMatch) {
+      if (!inList) {
+        inList = true;
+        listItems = [];
+      }
+      listItems.push(`<li>${bulletMatch[1]}</li>`);
+      continue;
+    }
+    
+    // Se não é item de lista e estava em uma lista, fechar a lista
+    if (inList && listItems.length > 0) {
+      const listHtml = `<ol>${listItems.join('')}</ol>`;
+      processedLines.push(listHtml);
+      inList = false;
+      listItems = [];
+    }
+    
+    processedLines.push(line);
+  }
+  
+  // Se ainda está em uma lista no final, fechar
+  if (inList && listItems.length > 0) {
+    const listHtml = `<ol>${listItems.join('')}</ol>`;
+    processedLines.push(listHtml);
+  }
+  
+  return processedLines.join('<br>');
 };
 
 const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {

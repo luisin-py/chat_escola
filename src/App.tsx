@@ -110,13 +110,22 @@ const App: React.FC = () => {
       console.log('Resposta completa do bot:', botText);
       console.log('Tamanho da mensagem:', botText.length);
       
-      const botMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        text: botText,
-        sender: 'bot',
-        timestamp: new Date()
-      };
-      setMessages(prev => [...prev, botMessage]);
+      // Separar múltiplas mensagens se houver quebras de linha duplas
+      const messages = botText.split(/\n\s*\n/).filter((msg: string) => msg.trim().length > 0);
+      
+      console.log('Mensagens separadas:', messages);
+      
+      // Adicionar cada mensagem separadamente
+      messages.forEach((messageText: string, index: number) => {
+        const botMessage: Message = {
+          id: `${Date.now() + index}`,
+          text: messageText.trim(),
+          sender: 'bot',
+          timestamp: new Date()
+        };
+        setMessages(prev => [...prev, botMessage]);
+      });
+      
     } catch (error) {
       console.error('Erro:', error);
       const errorMessage: Message = {
