@@ -16,7 +16,6 @@ const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [isWaitingForMultipleMessages, setIsWaitingForMultipleMessages] = useState(false);
-  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
   const [messageProgress, setMessageProgress] = useState<{ current: number; total: number } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -108,7 +107,6 @@ const App: React.FC = () => {
     setUser(null);
     setMessages([]);
     setWebhookService(null);
-    setCurrentSessionId(null);
   };
 
   // Função para processar múltiplas mensagens do webhook
@@ -178,7 +176,6 @@ const App: React.FC = () => {
     console.log('🚀 INICIANDO ENVIO DE MENSAGEM');
     
     const sessionId = Date.now().toString();
-    setCurrentSessionId(sessionId);
     
     const userMessage: Message = {
       id: `${sessionId}-user`,
@@ -234,7 +231,6 @@ const App: React.FC = () => {
       // Parar o loading após processar todas as mensagens
       setIsWaitingForMultipleMessages(false);
       setIsLoading(false);
-      setCurrentSessionId(null);
       setMessageProgress(null);
       console.log('✅ Loading finalizado');
     }
@@ -283,7 +279,6 @@ const App: React.FC = () => {
       const timeoutId = setTimeout(() => {
         setIsWaitingForMultipleMessages(false);
         setIsLoading(false);
-        setCurrentSessionId(null);
         setMessageProgress(null);
         console.log('⏰ Timeout para aguardar múltiplas mensagens');
       }, 10000);
