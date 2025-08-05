@@ -48,26 +48,49 @@ export class WebhookService {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      const data = await response.json();
-      console.log('📄 WebhookService: Dados recebidos:', data);
-      
-      // Garantir que a resposta seja um JSON válido
-      if (typeof data === 'string') {
-        // Se a resposta for uma string, tentar fazer parse
+      // Verificar se a resposta é um stream ou JSON
+      const contentType = response.headers.get('content-type');
+      console.log('📋 WebhookService: Content-Type:', contentType);
+
+      if (contentType && contentType.includes('text/plain')) {
+        // Resposta como texto simples
+        const textData = await response.text();
+        console.log('📄 WebhookService: Dados recebidos (texto):', textData);
+        
+        // Tentar fazer parse como JSON, se falhar, retornar como string
         try {
-          const parsedData = JSON.parse(data);
+          const parsedData = JSON.parse(textData);
           return parsedData;
         } catch (parseError) {
-          // Se não conseguir fazer parse, retornar como objeto com a mensagem
           return {
-            mensagem: data,
-            message: data,
+            mensagem: textData,
+            message: textData,
             success: true
           };
         }
+      } else {
+        // Resposta como JSON
+        const data = await response.json();
+        console.log('📄 WebhookService: Dados recebidos (JSON):', data);
+        
+        // Garantir que a resposta seja um JSON válido
+        if (typeof data === 'string') {
+          // Se a resposta for uma string, tentar fazer parse
+          try {
+            const parsedData = JSON.parse(data);
+            return parsedData;
+          } catch (parseError) {
+            // Se não conseguir fazer parse, retornar como objeto com a mensagem
+            return {
+              mensagem: data,
+              message: data,
+              success: true
+            };
+          }
+        }
+        
+        return data;
       }
-      
-      return data;
     } catch (error) {
       console.error('💥 WebhookService: Erro:', error);
       if (error instanceof Error && error.name === 'AbortError') {
@@ -75,6 +98,57 @@ export class WebhookService {
       }
       throw error;
     }
+  }
+
+  // Método para processar respostas que podem conter múltiplas mensagens
+  async processResponse(response: any): Promise<string[]> {
+    console.log('🔄 WebhookService: Processando resposta:', response);
+    
+    const messages: string[] = [];
+    
+    if (typeof response === 'string') {
+      messages.push(response);
+    } else if (response && typeof response === 'object') {
+      // Verificar diferentes formatos de resposta
+      if (Array.isArray(response)) {
+        // Se for um array direto
+        response.forEach((item: any) => {
+          if (typeof item === 'string') {
+            messages.push(item);
+          } else if (item && typeof item === 'object') {
+            const text = item.mensagem || item.message || item.text || item.response;
+            if (text) messages.push(text);
+          }
+        });
+      } else if (response.messages && Array.isArray(response.messages)) {
+        // Se tiver propriedade 'messages'
+        response.messages.forEach((msg: any) => {
+          if (typeof msg === 'string') {
+            messages.push(msg);
+          } else if (msg && typeof msg === 'object') {
+            const text = msg.mensagem || msg.message || msg.text || msg.response;
+            if (text) messages.push(text);
+          }
+        });
+      } else if (response.responses && Array.isArray(response.responses)) {
+        // Se tiver propriedade 'responses'
+        response.responses.forEach((msg: any) => {
+          if (typeof msg === 'string') {
+            messages.push(msg);
+          } else if (msg && typeof msg === 'object') {
+            const text = msg.mensagem || msg.message || msg.text || msg.response;
+            if (text) messages.push(text);
+          }
+        });
+      } else {
+        // Mensagem única
+        const text = response.mensagem || response.message || response.text || response.response;
+        if (text) messages.push(text);
+      }
+    }
+    
+    console.log('📝 WebhookService: Mensagens extraídas:', messages);
+    return messages;
   }
 
   // Simula recebimento de mensagens do webhook

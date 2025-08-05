@@ -16,6 +16,8 @@ const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [isWaitingForMultipleMessages, setIsWaitingForMultipleMessages] = useState(false);
+  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
+  const [messageProgress, setMessageProgress] = useState<{ current: number; total: number } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -34,6 +36,8 @@ const App: React.FC = () => {
       if (isLoading) {
         console.log('Timeout: Forçando reset do loading após 65 segundos');
         setIsLoading(false);
+        setIsWaitingForMultipleMessages(false);
+        setMessageProgress(null);
       }
     }, 65000); // 65 segundos
 
@@ -104,6 +108,65 @@ const App: React.FC = () => {
     setUser(null);
     setMessages([]);
     setWebhookService(null);
+    setCurrentSessionId(null);
+  };
+
+  // Função para processar múltiplas mensagens do webhook
+  const processWebhookResponse = async (response: any, sessionId: string) => {
+    console.log('🔄 Processando resposta do webhook:', response);
+    
+    if (!webhookService) {
+      console.error('❌ WebhookService não disponível');
+      return;
+    }
+    
+    // Usar o método do webhookService para processar a resposta
+    const messages = await webhookService.processResponse(response);
+    
+    console.log('📝 Mensagens processadas:', messages);
+    
+    // Configurar progresso
+    setMessageProgress({ current: 0, total: messages.length });
+    
+    // Adicionar cada mensagem com delay para simular digitação
+    for (let i = 0; i < messages.length; i++) {
+      const messageText = messages[i];
+      const botMessage: Message = {
+        id: `${sessionId}-${Date.now()}-${i}`,
+        text: messageText,
+        sender: 'bot',
+        timestamp: new Date()
+      };
+      
+      setMessages(prev => [...prev, botMessage]);
+      
+      // Atualizar progresso
+      setMessageProgress({ current: i + 1, total: messages.length });
+      
+      // Salvar no Supabase
+      if (user?.email) {
+        try {
+          await supabase
+            .from('chat_messages')
+            .insert({
+              email: user.email,
+              user_message: '',
+              bot_message: messageText,
+              created_at: new Date().toISOString()
+            });
+        } catch (error) {
+          console.error('❌ Erro ao salvar mensagem:', error);
+        }
+      }
+      
+      // Pequeno delay entre mensagens para simular digitação
+      if (i < messages.length - 1) {
+        await new Promise(resolve => setTimeout(resolve, 800));
+      }
+    }
+    
+    // Limpar progresso
+    setMessageProgress(null);
   };
 
   const handleSendMessage = async (text: string) => {
@@ -114,8 +177,11 @@ const App: React.FC = () => {
 
     console.log('🚀 INICIANDO ENVIO DE MENSAGEM');
     
+    const sessionId = Date.now().toString();
+    setCurrentSessionId(sessionId);
+    
     const userMessage: Message = {
-      id: Date.now().toString(),
+      id: `${sessionId}-user`,
       text,
       sender: 'user',
       timestamp: new Date()
@@ -131,50 +197,23 @@ const App: React.FC = () => {
       const response = await webhookService.sendMessage(text);
       console.log('📨 Resposta do webhook recebida:', response);
       
-      // O n8n está enviando múltiplas mensagens separadas
-      // Cada resposta do webhook é uma mensagem individual
-      let botText = '';
-      if (typeof response === 'string') {
-        botText = response;
-      } else if (response && typeof response === 'object') {
-        botText = response.mensagem || response.message || response.text || response.response || 'Resposta recebida.';
-      } else {
-        botText = 'Resposta recebida.';
-      }
+      // Processar a resposta do webhook
+      await processWebhookResponse(response, sessionId);
       
-      console.log('📝 Texto do bot:', botText);
-      
-      // Criar uma única mensagem para esta resposta
-      const botMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        text: botText,
-        sender: 'bot' as const,
-        timestamp: new Date()
-      };
-      
-      console.log('💬 Mensagem do bot criada:', botMessage);
-      
-      // Adicionar a mensagem ao estado imediatamente
-      setMessages(prev => [...prev, botMessage]);
-      console.log('✅ Mensagem adicionada ao estado');
-      
-      // Salvar mensagem no Supabase
+      // Salvar mensagem do usuário no Supabase
       try {
         await supabase
           .from('chat_messages')
           .insert({
             email: user?.email,
             user_message: text,
-            bot_message: botText,
+            bot_message: '',
             created_at: new Date().toISOString()
           });
-        console.log('💾 Mensagem salva no Supabase');
+        console.log('💾 Mensagem do usuário salva no Supabase');
       } catch (saveError) {
         console.error('❌ Erro ao salvar no Supabase:', saveError);
       }
-      
-      // Manter o loading ativo para aguardar mais mensagens
-      // O loading só para quando o timeout de 10 segundos expirar
       
     } catch (error) {
       console.error('❌ Erro na chamada do webhook:', error);
@@ -185,18 +224,23 @@ const App: React.FC = () => {
       }
       
       const errorMsg: Message = {
-        id: Date.now().toString(),
+        id: `${sessionId}-error`,
         text: errorMessage,
         sender: 'bot',
         timestamp: new Date()
       };
       setMessages(prev => [...prev, errorMsg]);
+    } finally {
+      // Parar o loading após processar todas as mensagens
       setIsWaitingForMultipleMessages(false);
       setIsLoading(false);
+      setCurrentSessionId(null);
+      setMessageProgress(null);
+      console.log('✅ Loading finalizado');
     }
   };
 
-  // Função para receber mensagens adicionais do webhook
+  // Função para receber mensagens adicionais do webhook (mantida para compatibilidade)
   const receiveAdditionalMessage = (messageText: string) => {
     console.log('📨 Mensagem adicional recebida:', messageText);
     
@@ -218,7 +262,7 @@ const App: React.FC = () => {
             .from('chat_messages')
             .insert({
               email: user.email,
-              user_message: '', // Mensagem adicional, não tem user_message
+              user_message: '',
               bot_message: messageText,
               created_at: new Date().toISOString()
             });
@@ -239,6 +283,8 @@ const App: React.FC = () => {
       const timeoutId = setTimeout(() => {
         setIsWaitingForMultipleMessages(false);
         setIsLoading(false);
+        setCurrentSessionId(null);
+        setMessageProgress(null);
         console.log('⏰ Timeout para aguardar múltiplas mensagens');
       }, 10000);
       
@@ -291,7 +337,12 @@ const App: React.FC = () => {
               <span className="dot"></span>
               <span className="dot"></span>
               <span className="typing-text">
-                {isWaitingForMultipleMessages ? 'Recebendo mensagens...' : 'Digitando...'}
+                {isWaitingForMultipleMessages 
+                  ? messageProgress 
+                    ? `Recebendo mensagens... (${messageProgress.current}/${messageProgress.total})`
+                    : 'Recebendo mensagens...'
+                  : 'Digitando...'
+                }
               </span>
             </div>
           )}

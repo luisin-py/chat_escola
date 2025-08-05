@@ -486,37 +486,55 @@ body {
   display: flex;
   align-items: center;
   margin: 15px 0 0 10px;
-  min-height: 32px;
+  min-height: 40px;
+  padding: 8px 12px;
+  background: rgba(247, 51, 161, 0.1);
+  border-radius: 20px;
+  border: 1px solid rgba(247, 51, 161, 0.2);
+  max-width: 280px;
 }
 
 .typing-indicator .dot {
-  width: 8px;
-  height: 8px;
-  margin-right: 4px;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
   border-radius: 50%;
   background: #f733a1;
-  opacity: 0.7;
-  animation: typing-bounce 1s infinite alternate;
+  opacity: 0.8;
+  animation: typing-bounce 1.2s infinite alternate;
+  flex-shrink: 0;
 }
 
 .typing-indicator .dot:nth-child(2) {
-  animation-delay: 0.2s;
+  animation-delay: 0.3s;
 }
 
 .typing-indicator .dot:nth-child(3) {
-  animation-delay: 0.4s;
+  animation-delay: 0.6s;
 }
 
 .typing-text {
   margin-left: 8px;
   color: #f733a1;
   font-weight: 500;
-  font-size: 14px;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
 }
 
 @keyframes typing-bounce {
-  0% { transform: translateY(0); opacity: 0.7; }
-  100% { transform: translateY(-8px); opacity: 1; }
+  0% { 
+    transform: translateY(0); 
+    opacity: 0.6; 
+    background: #f733a1;
+  }
+  100% { 
+    transform: translateY(-6px); 
+    opacity: 1; 
+    background: #ff6bb5;
+  }
 }
 
 /* Responsividade */
