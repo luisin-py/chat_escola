@@ -107,7 +107,15 @@ export class WebhookService {
     const messages: string[] = [];
     
     if (typeof response === 'string') {
-      messages.push(response);
+      // Se for uma string, verificar se tem múltiplas linhas
+      const lines = response.split('\n').filter(line => line.trim() !== '');
+      if (lines.length > 1) {
+        // Múltiplas linhas = múltiplas mensagens
+        messages.push(...lines);
+      } else {
+        // Uma linha = uma mensagem
+        messages.push(response);
+      }
     } else if (response && typeof response === 'object') {
       // Verificar diferentes formatos de resposta
       if (Array.isArray(response)) {
@@ -141,14 +149,30 @@ export class WebhookService {
           }
         });
       } else {
-        // Mensagem única
+        // Mensagem única - verificar se tem múltiplas linhas
         const text = response.mensagem || response.message || response.text || response.response;
-        if (text) messages.push(text);
+        if (text) {
+          if (typeof text === 'string') {
+            const lines = text.split('\n').filter(line => line.trim() !== '');
+            if (lines.length > 1) {
+              messages.push(...lines);
+            } else {
+              messages.push(text);
+            }
+          } else {
+            messages.push(text);
+          }
+        }
       }
     }
     
-    console.log('📝 WebhookService: Mensagens extraídas:', messages);
-    return messages;
+    // Filtrar mensagens vazias e duplicadas
+    const uniqueMessages = messages
+      .filter(msg => msg && msg.trim() !== '')
+      .filter((msg, index, arr) => arr.indexOf(msg) === index);
+    
+    console.log('📝 WebhookService: Mensagens extraídas:', uniqueMessages);
+    return uniqueMessages;
   }
 
   // Simula recebimento de mensagens do webhook

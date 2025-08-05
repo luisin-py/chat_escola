@@ -122,6 +122,12 @@ const App: React.FC = () => {
     const messages = await webhookService.processResponse(response);
     
     console.log('📝 Mensagens processadas:', messages);
+    console.log('📊 Total de mensagens:', messages.length);
+    
+    if (messages.length === 0) {
+      console.log('⚠️ Nenhuma mensagem encontrada na resposta');
+      return;
+    }
     
     // Configurar progresso
     setMessageProgress({ current: 0, total: messages.length });
@@ -129,6 +135,8 @@ const App: React.FC = () => {
     // Adicionar cada mensagem com delay para simular digitação
     for (let i = 0; i < messages.length; i++) {
       const messageText = messages[i];
+      console.log(`📨 Processando mensagem ${i + 1}/${messages.length}:`, messageText);
+      
       const botMessage: Message = {
         id: `${sessionId}-${Date.now()}-${i}`,
         text: messageText,
@@ -137,6 +145,7 @@ const App: React.FC = () => {
       };
       
       setMessages(prev => [...prev, botMessage]);
+      console.log(`✅ Mensagem ${i + 1} adicionada ao estado`);
       
       // Atualizar progresso
       setMessageProgress({ current: i + 1, total: messages.length });
@@ -152,17 +161,20 @@ const App: React.FC = () => {
               bot_message: messageText,
               created_at: new Date().toISOString()
             });
+          console.log(`💾 Mensagem ${i + 1} salva no Supabase`);
         } catch (error) {
-          console.error('❌ Erro ao salvar mensagem:', error);
+          console.error(`❌ Erro ao salvar mensagem ${i + 1}:`, error);
         }
       }
       
       // Pequeno delay entre mensagens para simular digitação
       if (i < messages.length - 1) {
+        console.log(`⏳ Aguardando 800ms antes da próxima mensagem...`);
         await new Promise(resolve => setTimeout(resolve, 800));
       }
     }
     
+    console.log('🎉 Todas as mensagens foram processadas com sucesso!');
     // Limpar progresso
     setMessageProgress(null);
   };
@@ -274,14 +286,14 @@ const App: React.FC = () => {
   useEffect(() => {
     (window as any).receiveAdditionalMessage = receiveAdditionalMessage;
     
-    // Timeout para parar o loading após 10 segundos
+    // Timeout para parar o loading após 30 segundos
     if (isWaitingForMultipleMessages) {
       const timeoutId = setTimeout(() => {
         setIsWaitingForMultipleMessages(false);
         setIsLoading(false);
         setMessageProgress(null);
         console.log('⏰ Timeout para aguardar múltiplas mensagens');
-      }, 10000);
+      }, 30000); // 30 segundos
       
       return () => clearTimeout(timeoutId);
     }
@@ -332,10 +344,8 @@ const App: React.FC = () => {
               <span className="dot"></span>
               <span className="dot"></span>
               <span className="typing-text">
-                {isWaitingForMultipleMessages 
-                  ? messageProgress 
-                    ? `Recebendo mensagens... (${messageProgress.current}/${messageProgress.total})`
-                    : 'Recebendo mensagens...'
+                {messageProgress 
+                  ? `Digitando... (${messageProgress.current}/${messageProgress.total})`
                   : 'Digitando...'
                 }
               </span>
