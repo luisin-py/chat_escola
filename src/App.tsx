@@ -110,14 +110,24 @@ const App: React.FC = () => {
       console.log('Resposta completa do bot:', botText);
       console.log('Tamanho da mensagem:', botText.length);
       
-      const botMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        text: botText,
-        sender: 'bot',
-        timestamp: new Date()
-      };
+      // Separar mensagens por quebras de linha duplas ou pontos finais seguidos de quebra de linha
+      const messageParts = botText
+        .split(/\n\s*\n/) // Separar por quebras de linha duplas
+        .filter((part: string) => part.trim().length > 0) // Remover partes vazias
+        .map((part: string) => part.trim());
       
-      setMessages(prev => [...prev, botMessage]);
+      console.log('Partes da mensagem separadas:', messageParts);
+      
+      // Criar uma mensagem para cada parte
+      const botMessages: Message[] = messageParts.map((part: string, index: number) => ({
+        id: (Date.now() + index + 1).toString(),
+        text: part,
+        sender: 'bot' as const,
+        timestamp: new Date()
+      }));
+      
+      // Adicionar todas as mensagens de uma vez para evitar múltiplas re-renderizações
+      setMessages(prev => [...prev, ...botMessages]);
       
     } catch (error) {
       console.error('Erro:', error);

@@ -10,16 +10,22 @@ const convertMarkdown = (text: string): string => {
   let html = text
     // Quebras de linha
     .replace(/\n/g, '<br>')
+    // Headers (###, ##, #)
+    .replace(/^###\s+(.*?)$/gm, '<h3>$1</h3>')
+    .replace(/^##\s+(.*?)$/gm, '<h2>$1</h2>')
+    .replace(/^#\s+(.*?)$/gm, '<h1>$1</h1>')
     // Negrito
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
     // Itálico
     .replace(/\*(.*?)\*/g, '<em>$1</em>');
 
-  // Processar listas numeradas de forma mais robusta
+  // Processar listas de forma mais robusta
   const lines = html.split('<br>');
   let processedLines: string[] = [];
-  let inList = false;
-  let listItems: string[] = [];
+  let inOrderedList = false;
+  let inUnorderedList = false;
+  let orderedItems: string[] = [];
+  let unorderedItems: string[] = [];
   
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -27,39 +33,67 @@ const convertMarkdown = (text: string): string => {
     // Verificar se é item de lista numerada
     const numberedMatch = line.match(/^(\d+)\.\s+(.*)$/);
     if (numberedMatch) {
-      if (!inList) {
-        inList = true;
-        listItems = [];
+      // Se estava em lista não ordenada, fechar
+      if (inUnorderedList && unorderedItems.length > 0) {
+        const listHtml = `<ul>${unorderedItems.join('')}</ul>`;
+        processedLines.push(listHtml);
+        inUnorderedList = false;
+        unorderedItems = [];
       }
-      listItems.push(`<li>${numberedMatch[2]}</li>`);
+      
+      if (!inOrderedList) {
+        inOrderedList = true;
+        orderedItems = [];
+      }
+      orderedItems.push(`<li>${numberedMatch[2]}</li>`);
       continue;
     }
     
     // Verificar se é item de lista com marcador
     const bulletMatch = line.match(/^[-*]\s+(.*)$/);
     if (bulletMatch) {
-      if (!inList) {
-        inList = true;
-        listItems = [];
+      // Se estava em lista ordenada, fechar
+      if (inOrderedList && orderedItems.length > 0) {
+        const listHtml = `<ol>${orderedItems.join('')}</ol>`;
+        processedLines.push(listHtml);
+        inOrderedList = false;
+        orderedItems = [];
       }
-      listItems.push(`<li>${bulletMatch[1]}</li>`);
+      
+      if (!inUnorderedList) {
+        inUnorderedList = true;
+        unorderedItems = [];
+      }
+      unorderedItems.push(`<li>${bulletMatch[1]}</li>`);
       continue;
     }
     
     // Se não é item de lista e estava em uma lista, fechar a lista
-    if (inList && listItems.length > 0) {
-      const listHtml = `<ol>${listItems.join('')}</ol>`;
+    if (inOrderedList && orderedItems.length > 0) {
+      const listHtml = `<ol>${orderedItems.join('')}</ol>`;
       processedLines.push(listHtml);
-      inList = false;
-      listItems = [];
+      inOrderedList = false;
+      orderedItems = [];
+    }
+    
+    if (inUnorderedList && unorderedItems.length > 0) {
+      const listHtml = `<ul>${unorderedItems.join('')}</ul>`;
+      processedLines.push(listHtml);
+      inUnorderedList = false;
+      unorderedItems = [];
     }
     
     processedLines.push(line);
   }
   
   // Se ainda está em uma lista no final, fechar
-  if (inList && listItems.length > 0) {
-    const listHtml = `<ol>${listItems.join('')}</ol>`;
+  if (inOrderedList && orderedItems.length > 0) {
+    const listHtml = `<ol>${orderedItems.join('')}</ol>`;
+    processedLines.push(listHtml);
+  }
+  
+  if (inUnorderedList && unorderedItems.length > 0) {
+    const listHtml = `<ul>${unorderedItems.join('')}</ul>`;
     processedLines.push(listHtml);
   }
   
