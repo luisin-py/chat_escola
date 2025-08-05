@@ -50,6 +50,23 @@ export class WebhookService {
 
       const data = await response.json();
       console.log('📄 WebhookService: Dados recebidos:', data);
+      
+      // Garantir que a resposta seja um JSON válido
+      if (typeof data === 'string') {
+        // Se a resposta for uma string, tentar fazer parse
+        try {
+          const parsedData = JSON.parse(data);
+          return parsedData;
+        } catch (parseError) {
+          // Se não conseguir fazer parse, retornar como objeto com a mensagem
+          return {
+            mensagem: data,
+            message: data,
+            success: true
+          };
+        }
+      }
+      
       return data;
     } catch (error) {
       console.error('💥 WebhookService: Erro:', error);

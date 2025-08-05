@@ -129,7 +129,16 @@ const App: React.FC = () => {
       const response = await webhookService.sendMessage(text);
       console.log('📨 Resposta do webhook recebida:', response);
       
-      const botText = response.mensagem || response.message || 'Resposta recebida.';
+      // Extrair o texto da resposta de diferentes formatos possíveis
+      let botText = '';
+      if (typeof response === 'string') {
+        botText = response;
+      } else if (response && typeof response === 'object') {
+        botText = response.mensagem || response.message || response.text || response.response || 'Resposta recebida.';
+      } else {
+        botText = 'Resposta recebida.';
+      }
+      
       console.log('📝 Texto do bot:', botText);
       
       // Separar mensagens por quebras de linha duplas ou pontos finais seguidos de quebra de linha
