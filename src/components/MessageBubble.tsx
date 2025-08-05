@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Message } from '../types/chat';
 
 interface MessageBubbleProps {
@@ -22,6 +22,7 @@ const convertMarkdown = (text: string): string => {
 
 const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
   const isUser = message.sender === 'user';
+  const [renderedHtml, setRenderedHtml] = useState<string>('');
 
   // Para mensagens do usuário, mostrar texto simples
   if (isUser) {
@@ -40,18 +41,24 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
     );
   }
 
-  // Para mensagens do bot, processar markdown
-  const processedText = message.text
-    .replace(/\\n/g, '\n')
-    .replace(/\\r\\n/g, '\n')
-    .replace(/\\r/g, '\n')
-    .trim();
+  // Para mensagens do bot, processar markdown com useEffect
+  useEffect(() => {
+    const processedText = message.text
+      .replace(/\\n/g, '\n')
+      .replace(/\\r\\n/g, '\n')
+      .replace(/\\r/g, '\n')
+      .trim();
 
-  const htmlContent = convertMarkdown(processedText);
+    const htmlContent = convertMarkdown(processedText);
 
-  console.log('Texto original:', message.text);
-  console.log('Texto processado:', processedText);
-  console.log('HTML gerado:', htmlContent);
+    console.log('=== DEBUG MARKDOWN ===');
+    console.log('Texto original:', message.text);
+    console.log('Texto processado:', processedText);
+    console.log('HTML gerado:', htmlContent);
+    console.log('=====================');
+
+    setRenderedHtml(htmlContent);
+  }, [message.text]);
 
   return (
     <div className={`message-bubble ${isUser ? 'user' : 'bot'}`}>
@@ -59,7 +66,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
         <div
           className="message-text"
           dangerouslySetInnerHTML={{ 
-            __html: htmlContent
+            __html: renderedHtml || message.text
           }}
         />
         <span className="message-time">
