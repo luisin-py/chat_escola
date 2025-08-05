@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Message } from '../types/chat';
 import { marked } from 'marked';
 
@@ -6,47 +6,79 @@ interface MessageBubbleProps {
   message: Message;
 }
 
-const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
-  const isUser = message.sender === 'user';
-
-  // Configurar marked apenas uma vez
-  useEffect(() => {
+// Configurar marked globalmente uma única vez
+let markedConfigured = false;
+const configureMarked = () => {
+  if (!markedConfigured) {
     marked.setOptions({
       breaks: true,
       gfm: true
     });
-  }, []);
+    markedConfigured = true;
+  }
+};
 
-  // Memoizar a renderização do markdown para evitar re-processamento desnecessário
-  const renderedContent = useMemo(() => {
+// Hook personalizado para processar markdown
+const useMarkdownProcessor = (text: string, isUser: boolean) => {
+  const [processedHtml, setProcessedHtml] = useState<string>('');
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  useEffect(() => {
+    // Configurar marked se necessário
+    configureMarked();
+
     if (isUser) {
-      return message.text;
-    } else {
-      // Processar o markdown uma vez e memoizar o resultado
-      const processedText = message.text
-        .replace(/\\n/g, '\n')
-        .replace(/\\r\\n/g, '\n')
-        .replace(/\\r/g, '\n');
-      
+      setProcessedHtml(text);
+      return;
+    }
+
+    setIsProcessing(true);
+
+    // Processar markdown de forma assíncrona para evitar bloqueios
+    const processMarkdown = () => {
       try {
-        return marked.parse(processedText) as string;
+        // Processar o texto primeiro
+        const processedText = text
+          .replace(/\\n/g, '\n')
+          .replace(/\\r\\n/g, '\n')
+          .replace(/\\r/g, '\n')
+          .trim();
+        
+        // Processar o markdown
+        const html = marked.parse(processedText) as string;
+        setProcessedHtml(html);
       } catch (error) {
         console.error('Erro ao processar markdown:', error);
-        return processedText; // Fallback para texto simples
+        setProcessedHtml(text);
+      } finally {
+        setIsProcessing(false);
       }
-    }
-  }, [message.text, isUser]);
+    };
+
+    // Usar requestAnimationFrame para garantir que o DOM esteja pronto
+    requestAnimationFrame(processMarkdown);
+  }, [text, isUser]);
+
+  return { processedHtml, isProcessing };
+};
+
+const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
+  const isUser = message.sender === 'user';
+  const { processedHtml, isProcessing } = useMarkdownProcessor(message.text, isUser);
+
+  // Se ainda está processando e é uma mensagem do bot, mostrar texto simples temporariamente
+  const displayContent = isProcessing && !isUser ? message.text : processedHtml;
 
   return (
     <div className={`message-bubble ${isUser ? 'user' : 'bot'}`}>
       <div className="message-content">
         {isUser ? (
-          <p className="message-text">{renderedContent}</p>
+          <p className="message-text">{displayContent}</p>
         ) : (
           <div
             className="message-text"
             dangerouslySetInnerHTML={{ 
-              __html: renderedContent
+              __html: displayContent
             }}
           />
         )}
