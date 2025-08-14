@@ -17,8 +17,10 @@ body {
 }
 
 #root {
-  padding: 0;
+  padding: 0!important;
 }
+
+.profile-picture, .user-email {display:none}
 
 .app {
   width: 100%;
@@ -569,4 +571,4 @@ body {
   .login-header h1 {
     font-size: 24px;
   }
-} 
+}
